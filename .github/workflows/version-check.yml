@@ -1,5 +1,5 @@
 # File: .github/workflows/version-check.yml
-# Description: Checks on pull requests that VERSION, CHANGELOG.md, and README.md agree (Identity Art. 12-7). Copy to a product repository unchanged.
+# Description: Checks on pull requests that VERSION, CHANGELOG.md, and README.md agree (Identity Art. 12-7), and runs the self-test of tools/check_version.py. Copy to a product repository unchanged.
 # Author: 5garashi.com Design Office
 # Created: 2026-10-12
 # License: MIT
@@ -46,3 +46,12 @@ jobs:
             exit 1
           fi
           echo "VERSION, CHANGELOG.md, and README.md agree on $v."
+      - name: Self-test tools/check_version.py (line endings, BOM, marks)
+        run: |
+          if [ ! -f tools/check_version.py ]; then
+            echo "tools/check_version.py not found; skipped."
+          elif ! grep -q -- '--self-test' tools/check_version.py; then
+            echo "::warning file=tools/check_version.py::This copy has no --self-test. Copy the current tools/check_version.py from 5garashi/5garashi-identity."
+          else
+            python3 tools/check_version.py --self-test
+          fi

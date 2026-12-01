@@ -12,7 +12,7 @@
 
 ## 1. すべての変更で
 
-1. **版**: 内容が変わるときは、`VERSION`・`CHANGELOG.md`・README の版の行を上げる(Identity 12-7 (10))。`python tools/check_version.py --stamp index.html` で本文に版を書き込み、`python tools/check_version.py` が `OK` になることを確かめる(品質確認規定 14-1 (1))。
+1. **版**: 内容が変わるときは、`VERSION`・`CHANGELOG.md`・README の版の行を上げる(Identity 12-7 (10))。`python tools/check_version.py --stamp index.html` で本文に版を書き込み、`python tools/check_version.py` と `python tools/check_version.py --self-test` が `OK` になることを確かめる(品質確認規定 14-1 (1))。
 2. **HTML のタグ**: `index.html` の開始と終了のタグが対応していること。Python の `html.parser` で、閉じていないタグと、対応しない終了タグが 0 件であることを確かめる。
 3. **参照**: 条・節・項の番号を変えたときは、本文と Identity の中の参照(「6-4」「第15条 (7)」など)を検索し、今の番号と合っていることを確かめる。CHANGELOG に旧と新の対応を書く(Identity 12-7 (15))。
 

@@ -10,6 +10,7 @@ SPDX-License-Identifier: MIT
     python tools/check_version.py                 # origin/main から変えたファイルを確かめる / check files changed since origin/main
     python tools/check_version.py --all           # 版の行があるすべてのファイルを一覧にして確かめる / list and check every file with a version line
     python tools/check_version.py --stamp FILE... # FILE の版を VERSION の値に書き換える / write VERSION into FILE
+    python tools/check_version.py --self-test     # この道具の自己試験(改行・BOM・印の見本)/ self-test of this tool (line endings, BOM, marks)
 
 確かめること / Checks:
     (1) VERSION が3つの数字の1行であること
@@ -18,6 +19,7 @@ SPDX-License-Identifier: MIT
     (4) 内容を変えたのに VERSION が変わっていなければ注意を出す(誤字・体裁だけの直しなら上げなくてよい:12-7 (2))
     (5) ヘッダーの版の行の番号の後に「(独自の版 / Independent)」または「(Independent)」があるファイルは、
         独自の版のファイルとして (2) の照合と --stamp の書き込みから外す((3) は確かめる。12-7 (17))
+    --stamp は版の番号だけを書き換え、改行(CRLF・LF・混在)、BOM、末尾の改行の有無を変えない(--self-test で確かめる)
 """
 
 import pathlib
@@ -55,8 +57,10 @@ def changed_files() -> list:
 
 
 def read_text(path: pathlib.Path):
+    """改行を変換せずに読む(CRLF・LF・混在をそのまま残す)/ read without converting line endings"""
     try:
-        return path.read_text(encoding="utf-8")
+        with path.open(encoding="utf-8", newline="") as f:
+            return f.read()
     except (UnicodeDecodeError, OSError):
         return None
 
@@ -105,7 +109,60 @@ def stamp(names: list, version: str) -> int:
     return 0
 
 
+# --self-test の見本:改行(LF・CRLF・混在)、BOM、末尾の改行の有無、独自の版の印
+# Samples for --self-test: line endings (LF, CRLF, mixed), BOM, final newline or not, the independent mark
+# 見本の data-version は、この道具のソースが自分の検査に掛からないよう組み立てる / built so this source does not trip its own check
+DV = "<span data-" + "version>1.0.0</span>"
+STAMP_SAMPLES = [
+    ("lf", "<!--\n  版 / Version: 1.0.0\n-->\n<p>" + DV + "</p>\n", True),
+    ("crlf", "<!--\r\n  版 / Version: 1.0.0\r\n-->\r\n<p>" + DV + "</p>\r\n", True),
+    ("mixed", "<!--\r\n  版 / Version: 1.0.0\n-->\r\n<p>a</p>\n<p>" + DV + "</p>\r\n", True),
+    ("bom-crlf", "﻿<!--\r\n  版 / Version: 1.0.0\r\n-->\r\n", True),
+    ("no-final-newline", "Version: 1.0.0\r\nbody", True),
+    ("trailing-text", "<!--\r\n  版 / Version: 1.0.0 (draft)\r\n-->\r\n", True),
+    ("long-crlf", "<!--\r\n  版 / Version: 1.0.0\r\n-->\r\n" + "line\r\n" * 40 + DV + "\r\n", True),
+    ("independent", "<!--\r\n  版 / Version: 2.1.3 (独自の版 / Independent)\r\n-->\r\n", False),
+]
+MARK_SAMPLES = [
+    ("版 / Version: 2.1.3 (独自の版 / Independent)", True),
+    ("版 / Version: 2.1.3（独自の版 / Independent）", True),
+    ("Version: 2.1.3 (Independent)", True),
+    ("Version: 2.1.3 (independent)", True),
+    ("Version: 2.1.3 (Independent)\r", True),
+    ("版 / Version: 4.34.0", False),
+    ("版 / Version: 4.34.0 (draft)", False),
+    ("Version: 1.0.0 (see independent notes)", False),
+    ("Version: 1.0.0 (not independent)", False),
+    ("版 / Version: 2.1.3 (独自の版)", False),
+]
+
+
+def self_test() -> int:
+    """--stamp が版の番号以外のバイトを変えないこと、印の読み分けを確かめる / check that --stamp changes nothing but the number, and the mark detection"""
+    import tempfile
+    failures = []
+    with tempfile.TemporaryDirectory() as d:
+        for name, src, stamped in STAMP_SAMPLES:
+            path = pathlib.Path(d) / f"{name}.html"
+            path.write_bytes(src.encode("utf-8"))
+            stamp([str(path)], "9.8.7")
+            expected = src.replace("1.0.0", "9.8.7") if stamped else src
+            if path.read_bytes() != expected.encode("utf-8"):
+                failures.append(f"stamp {name}: {path.read_bytes()[:120]!r}")
+            if check_file(str(path), "9.8.7", must_match=stamped):
+                failures.append(f"check {name}: {check_file(str(path), '9.8.7', must_match=stamped)}")
+    for line, expected in MARK_SAMPLES:
+        if header_info(line)[1] != expected:
+            failures.append(f"mark {line!r}: expected {expected}")
+    for f in failures:
+        print("  NG  " + f)
+    print("self-test: " + ("OK" if not failures else f"{len(failures)} 件の失敗 / failures"))
+    return 1 if failures else 0
+
+
 def main(argv: list) -> int:
+    if argv[:1] == ["--self-test"]:
+        return self_test()
     version = read_version()
     if argv[:1] == ["--stamp"]:
         return stamp(argv[1:], version)

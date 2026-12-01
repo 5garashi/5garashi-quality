@@ -18,6 +18,8 @@ Files with their own version (Identity 12-7 (17)) are left out of the version ch
 
 - 14-1 (1) に、ヘッダーの版の行に印「(独自の版 / Independent)」または「(Independent)」があるファイルは、VERSION と照合せず、--stamp でも書き込まず、data-version はそのファイルの版と照合することを足した。tools/check_version.py を Identity 4.34.0 のものに合わせた。
   14-1 (1) now says that files marked "(独自の版 / Independent)" or "(Independent)" in the version line of their header are left out of the comparison with VERSION and out of --stamp, and their data-version is compared with the file's own version. tools/check_version.py was updated to match Identity 4.34.0.
+- tools/check_version.py:Identity 4.34.0 と同じく、--stamp で CRLF のファイルが LF に変わる不具合を直し、--self-test を足した。.github/workflows/version-check.yml に自己試験の段を足した(Identity の templates と同じ)。
+  tools/check_version.py: as in Identity 4.34.0, fixed --stamp turning CRLF files into LF and added --self-test. .github/workflows/version-check.yml gains the self-test step (same as the Identity template).
 - 準拠する Identity の版を 4.22.0 から 4.34.0 にした。4.23.0〜4.34.0 で、本規定が参照する条の移動・削除・番号の変更はない。
   The Identity version conformed to goes from 4.22.0 to 4.34.0. Identity 4.23.0–4.34.0 moved, removed or renumbered none of the articles these rules refer to.
 - 条番号の移動・削除はない。
