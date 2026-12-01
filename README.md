@@ -8,9 +8,9 @@
 -->
 # 5garashi.com設計事務所 品質確認規定 / Quality Rules
 
-バージョン / Version: 1.3.0([改版履歴 / Changelog](CHANGELOG.md))
+バージョン / Version: 1.4.0([改版履歴 / Changelog](CHANGELOG.md))
 
-準拠 / Conforms to: Design Office Identity 4.22.0
+準拠 / Conforms to: Design Office Identity 4.34.0
 
 作るもの(ソフトウェア、文書、電子回路・機器、ファームウェア)が、使う人の作業・環境・信頼を守ることを、作る段階から仕込み(作りこみ)、出す前に確かめ(試験)、記録に残すための決まりです。[Design Office Identity](https://5garashi.github.io/5garashi-identity/) が「満たすべき姿」を定めるのに対し、本規定は「満たしていることの作り方と確かめ方」を定めます。
 
@@ -41,4 +41,4 @@ Web で公開しています: https://5garashi.github.io/5garashi-quality/ 。1.
 ---
 
 **作成者 / Author**: 5garashi.com設計事務所 / 5garashi.com Design Office
-**最終更新 / Last updated**: 2026-11-03 JST
+**最終更新 / Last updated**: 2026-12-01 JST

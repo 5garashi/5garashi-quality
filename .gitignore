@@ -5,3 +5,4 @@
 # ライセンス / License: MIT
 # SPDX-License-Identifier: MIT
 __pycache__/
+/local/

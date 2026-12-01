@@ -1,6 +1,6 @@
 """
 ファイル名 / File: tools/check_version.py
-概要 / Description: 改版したファイルの版が VERSION と一致するか、本文の data-version がヘッダーの版と一致するかを確かめる。--stamp で書き込む(第12条 12-7 (6))
+概要 / Description: 改版したファイルの版が VERSION と一致するか、本文の data-version がヘッダーの版と一致するかを確かめる。--stamp で書き込む(第12条 12-7 (6))。独自の版のファイルは照合から外す(12-7 (17))
 作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
 作成日 / Created: 2026-10-12
 ライセンス / License: MIT
@@ -16,6 +16,8 @@ SPDX-License-Identifier: MIT
     (2) 変えたファイルにヘッダーの版の行(「版 / Version:」または「Version:」)があれば、VERSION と一致すること
     (3) data-version を付けた要素の番号が、そのファイルのヘッダーの版と一致すること
     (4) 内容を変えたのに VERSION が変わっていなければ注意を出す(誤字・体裁だけの直しなら上げなくてよい:12-7 (2))
+    (5) ヘッダーの版の行の番号の後に「(独自の版 / Independent)」または「(Independent)」があるファイルは、
+        独自の版のファイルとして (2) の照合と --stamp の書き込みから外す((3) は確かめる。12-7 (17))
 """
 
 import pathlib
@@ -26,10 +28,12 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 # ヘッダー(先頭の30行)にある版の行 / version line in the header (first 30 lines)
-HEADER_RE = re.compile(r"^(\s*(?:版 / Version|Version):\s*)(\d+\.\d+(?:\.\d+)?)", re.M)
+HEADER_RE = re.compile(r"^(\s*(?:版 / Version|Version):\s*)(\d+\.\d+(?:\.\d+)?)(.*)$", re.M)
+# 独自の版の印(半角・全角の括弧)/ mark of a file with its own version (half- or full-width parentheses)
+INDEPENDENT_RE = re.compile(r"^\s*[(（]\s*(?:独自の版\s*/\s*Independent|Independent)\s*[)）]", re.I)
 DATA_VERSION_RE = re.compile(r"(<[^<>]*\bdata-version\b[^<>]*>)(\d+\.\d+\.\d+)(</)")
 HEADER_LINES = 30
-SKIP_PREFIXES = ("old/", "backupDoc/", ".git/")
+SKIP_PREFIXES = ("old/", "backupDoc/", "local/", ".git/")
 
 
 def read_version() -> str:
@@ -57,10 +61,13 @@ def read_text(path: pathlib.Path):
         return None
 
 
-def header_version(text: str):
+def header_info(text: str):
+    """ヘッダーの版と、独自の版かどうか / header version and whether the file has its own version"""
     head = "\n".join(text.splitlines()[:HEADER_LINES])
     m = HEADER_RE.search(head)
-    return m.group(2) if m else None
+    if not m:
+        return None, False
+    return m.group(2), bool(INDEPENDENT_RE.match(m.group(3)))
 
 
 def check_file(name: str, version: str, must_match: bool) -> list:
@@ -68,8 +75,8 @@ def check_file(name: str, version: str, must_match: bool) -> list:
     if text is None:
         return []
     errors = []
-    hv = header_version(text)
-    if must_match and hv is not None and hv != version:
+    hv, independent = header_info(text)
+    if must_match and hv is not None and not independent and hv != version:
         errors.append(f"{name}: ヘッダーの版 {hv} が VERSION {version} と違う / header {hv} differs from VERSION {version}")
     expected = hv or version
     for m in DATA_VERSION_RE.finditer(text):
@@ -85,9 +92,12 @@ def stamp(names: list, version: str) -> int:
         if text is None:
             print(f"{name}: 読めません / cannot read")
             continue
+        if header_info(text)[1]:
+            print(f"{name}: 独自の版のため書き込みません(12-7 (17))/ skipped: has its own version")
+            continue
         lines = text.split("\n")
         head = "\n".join(lines[:HEADER_LINES])
-        head = HEADER_RE.sub(lambda m: m.group(1) + version, head, count=1)
+        head = HEADER_RE.sub(lambda m: m.group(1) + version + m.group(3), head, count=1)
         text = "\n".join([head] + lines[HEADER_LINES:]) if len(lines) > HEADER_LINES else head
         text = DATA_VERSION_RE.sub(lambda m: m.group(1) + version + m.group(3), text)
         path.write_text(text, encoding="utf-8", newline="")
@@ -104,9 +114,9 @@ def main(argv: list) -> int:
         errors = []
         for n in names:
             text = read_text(ROOT / n)
-            hv = header_version(text) if text else None
+            hv, independent = header_info(text) if text else (None, False)
             if hv:
-                print(f"  {hv:>8}  {n}")
+                print(f"  {hv:>8}  {n}" + ("  (独自の版 / Independent)" if independent else ""))
             errors += check_file(n, version, must_match=False)
     else:
         names = changed_files()

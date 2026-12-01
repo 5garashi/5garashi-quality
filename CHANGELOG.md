@@ -11,6 +11,18 @@
 版ごとの変更を、新しい版を上に書く(Design Office Identity 12-7 (9))。
 Changes by version, newest first (Identity 12-7 (9)).
 
+## 1.4.0 — 2026-12-01
+
+独自の版のファイル(Identity 12-7 (17))を、版の確認から外すようにした。
+Files with their own version (Identity 12-7 (17)) are left out of the version check.
+
+- 14-1 (1) に、ヘッダーの版の行に印「(独自の版 / Independent)」または「(Independent)」があるファイルは、VERSION と照合せず、--stamp でも書き込まず、data-version はそのファイルの版と照合することを足した。tools/check_version.py を Identity 4.34.0 のものに合わせた。
+  14-1 (1) now says that files marked "(独自の版 / Independent)" or "(Independent)" in the version line of their header are left out of the comparison with VERSION and out of --stamp, and their data-version is compared with the file's own version. tools/check_version.py was updated to match Identity 4.34.0.
+- 準拠する Identity の版を 4.22.0 から 4.34.0 にした。4.23.0〜4.34.0 で、本規定が参照する条の移動・削除・番号の変更はない。
+  The Identity version conformed to goes from 4.22.0 to 4.34.0. Identity 4.23.0–4.34.0 moved, removed or renumbered none of the articles these rules refer to.
+- 条番号の移動・削除はない。
+  No articles were moved or removed.
+
 ## 1.3.0 — 2026-11-03
 
 共通処理でも、影響範囲と対応試験を特定できる場合は、作業中の試験を限定できるようにした。
