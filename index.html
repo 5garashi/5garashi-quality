@@ -4,8 +4,8 @@
   概要 / Description: 5garashi.com設計事務所 品質確認規定(作りこみ・試験・レビュー・リリース)
   作成者 / Author: 5garashi.com設計事務所 / 5garashi.com Design Office
   作成日 / Created: 2026-10-13
-  最終更新 / Last updated: 2026-12-01
-  版 / Version: 1.4.0
+  最終更新 / Last updated: 2026-12-02
+  版 / Version: 1.5.0
   ライセンス / License: CC BY-ND 4.0(本文・構成。第15条を参照)
   Copyright © 2026 5garashi.com設計事務所 / 5garashi.com Design Office
   SPDX-License-Identifier: CC-BY-ND-4.0
@@ -150,7 +150,7 @@ footer strong{color:var(--ink)}
 
 <!-- ═══════════ 表紙 ═══════════ -->
 <header class="cover">
-  <div class="doc-no">QUALITY RULES — 第<span data-version>1.4.0</span>版</div>
+  <div class="doc-no">QUALITY RULES — 第<span data-version>1.5.0</span>版</div>
   <img class="mark" src="assets/5garashi_mark_simple.svg" width="120" height="96" alt="">
   <picture>
     <source srcset="assets/5garashi_logotype_reversed_outlined.svg" media="screen and (prefers-color-scheme: dark)">
@@ -186,10 +186,10 @@ footer strong{color:var(--ink)}
 <!-- ═══════════ 本版の変更点 ═══════════ -->
 <aside class="whatsnew" aria-label="本版の変更点">
   <details>
-    <summary>本版(2026-11-03)の変更点</summary>
+    <summary>本版(2026-12-02)の変更点</summary>
     <ul>
-      <li>4-2 (2)(10):共通処理でも、全影響先と対応試験を特定できれば、作業中は関連試験と起動試験に限定できるようにした。</li>
-      <li>影響を追跡できない変更、起動・共通入出力などの除外、出す前の全件確認は残した。</li>
+      <li>14-1 (1)〜(3):<span class="mono">tools/check_version.py</span> と GitHub Actions のワークフローは、製品に写さず、Identity のものを直接使う(Identity 12-7 (19))。製品には、Identity の共有のワークフローを呼ぶファイルを置く。</li>
+      <li>本規定のリポジトリも、写しの道具を消し、共有のワークフローを呼ぶ形にした。</li>
       <li>改版履歴:<span class="mono">CHANGELOG.md</span></li>
     </ul>
   </details>
@@ -843,9 +843,9 @@ footer strong{color:var(--ink)}
     <h3>14-1. 版の確認とタグ</h3>
     <p>Identity 12-7 の版の管理を、次のとおり確かめ、自動にする(Identity 4.21.0 の 12-7 (6)(11) から移した)。</p>
     <ul class="items">
-      <li><b>(1) 版の確認:</b>改版したファイルの版が <span class="mono">VERSION</span> と一致すること、HTML の本文の <span class="mono">data-version</span> がヘッダーの版と一致することを、<span class="mono">tools/check_version.py</span> で確かめる(<span class="mono">--stamp</span> を付けると書き込む)。ツールは Identity のリポジトリのものを写して使ってよい(MIT)。ただし、ヘッダーの版の行に印「(独自の版 / Independent)」または「(Independent)」がある独自の版のファイル(Identity 12-7 (17))は、<span class="mono">VERSION</span> と照合せず、<span class="mono">--stamp</span> でも書き込まない。そのファイルの <span class="mono">data-version</span> は、そのファイルのヘッダーの版と照合する。</li>
-      <li><b>(2) タグと Release の自動化:</b>Identity 12-7 (11) のタグと Release は、GitHub で管理するフォルダーでは GitHub Actions で自動で作る。ひな形は Identity の <a href="https://github.com/5garashi/5garashi-identity/tree/main/templates/.github/workflows">templates/.github/workflows/</a> の <span class="mono">release.yml</span>。</li>
-      <li><b>(3) プルリクエストでの確認:</b>プルリクエストを使うリポジトリでは、<span class="mono">VERSION</span>、README の版の行、CHANGELOG.md の節(Identity 12-7 (1)(8)(9))がそろっていることと、既にあるタグを使い回していないことを確かめる。ひな形は同じ場所の <span class="mono">version-check.yml</span>。</li>
+      <li><b>(1) 版の確認:</b>改版したファイルの版が <span class="mono">VERSION</span> と一致すること、HTML の本文の <span class="mono">data-version</span> がヘッダーの版と一致することを、<span class="mono">tools/check_version.py</span> で確かめる(<span class="mono">--stamp</span> を付けると書き込む)。ツールは製品に写さず、Identity のリポジトリのものを、製品のフォルダーで動かす(Identity 12-7 (19))。ただし、ヘッダーの版の行に印「(独自の版 / Independent)」または「(Independent)」がある独自の版のファイル(Identity 12-7 (17))は、<span class="mono">VERSION</span> と照合せず、<span class="mono">--stamp</span> でも書き込まない。そのファイルの <span class="mono">data-version</span> は、そのファイルのヘッダーの版と照合する。</li>
+      <li><b>(2) タグと Release の自動化:</b>Identity 12-7 (11) のタグと Release は、GitHub で管理するフォルダーでは GitHub Actions で自動で作る。製品には、Identity の共有のワークフロー <span class="mono">shared-release.yml</span> を呼ぶファイルを置く。ひな形は Identity の <a href="https://github.com/5garashi/5garashi-identity/tree/main/templates/.github/workflows">templates/.github/workflows/</a> の <span class="mono">release.yml</span>。</li>
+      <li><b>(3) プルリクエストでの確認:</b>プルリクエストを使うリポジトリでは、<span class="mono">VERSION</span>、README の版の行、CHANGELOG.md の節(Identity 12-7 (1)(8)(9))がそろっていることと、既にあるタグを使い回していないことを確かめる。製品には、共有のワークフロー <span class="mono">shared-version-check.yml</span> を呼ぶファイルを置く。ひな形は同じ場所の <span class="mono">version-check.yml</span>。</li>
     </ul>
 
     <h3>14-2. 出す前の手順</h3>
@@ -912,7 +912,7 @@ footer strong{color:var(--ink)}
       <li><b>(1) 版:</b>Identity 12-7 に従い、<span class="mono">VERSION</span> で版を管理し、版ごとの変更を CHANGELOG.md に書く。本文に版の番号を書くのは表紙だけとする。</li>
       <li><b>(2) 公開:</b>Identity と同じく、Web の<a href="https://5garashi.github.io/5garashi-quality/">公開ページ</a>で公開する。1.0.0 から正式版とする(それより前は草案)。公開ページは常に最新版を示し、旧版はその版のタグのソースで読む(Identity 12-7 (16) と同じ)。</li>
       <li><b>(3) 言語:</b>当面は日本語だけで作る。英語版を作るかは、あらためて決める。</li>
-      <li><b>(4) ライセンス:</b>本文・構成は Identity に合わせて CC BY-ND 4.0 とする。<span class="mono">assets/</span> のロゴタイプとシンボルマークは Identity の公式アセット(CC BY-ND 4.0)。<span class="mono">tools/</span> と <span class="mono">.github/workflows/</span> は Identity から写した MIT のもの。</li>
+      <li><b>(4) ライセンス:</b>本文・構成は Identity に合わせて CC BY-ND 4.0 とする。<span class="mono">assets/</span> のロゴタイプとシンボルマークは Identity の公式アセット(CC BY-ND 4.0)。<span class="mono">.github/workflows/</span> は Identity のひな形から写した MIT のもの。</li>
       <li><b>(5) 実情に合わせて見直す:</b>本規定も、Identity 1-4 (3) のとおり、製品を作る・直す・出すたびに、品質と効率の両方を基準に見直し、足すだけでなく減らすことも必ず検討する。減らす候補の例は、役目を終えた決まり、ほかの決まりや自動の確認と重なる決まり、手間に見合う不具合を見つけていない決まりである。減らすときの記録は 9-2 (9) と同じ考え方による。</li>
       <li><b>(6) 効率だけを理由に減らさない決まり:</b>Identity 1-4 (2) の規定に加えて、本規定の第5条(使う人の環境を守る)と、安全に関わる決まり(3-9、6-2 (7))は、効率だけを理由に減らさない。</li>
       <li><b>(7) 改訂の効果を測る:</b>改訂のときに、次の数を前の版と比べる。報告書の漏れ(理由のない未実施・根拠のない適用外・証跡を引けない結果)の件数。出したあとに見つかった不具合のうち、本規定の試験で見つけられたはずのものの件数。試験の所要時間など、決まりを守るのにかかった手間。</li>
@@ -927,7 +927,7 @@ footer strong{color:var(--ink)}
 
 <footer>
   <p><strong>作成者 / Author</strong>: 5garashi.com設計事務所 / 5garashi.com Design Office<br>
-  <strong>最終更新 / Last updated</strong>: 2026-12-01 JST</p>
+  <strong>最終更新 / Last updated</strong>: 2026-12-02 JST</p>
 </footer>
 </body>
 </html>

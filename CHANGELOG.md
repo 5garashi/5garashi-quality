@@ -11,6 +11,24 @@
 版ごとの変更を、新しい版を上に書く(Design Office Identity 12-7 (9))。
 Changes by version, newest first (Identity 12-7 (9)).
 
+## 1.5.0 — 2026-12-02
+
+版の確認の道具とワークフローを、製品に写さず、Identity のものを直接使うようにした(Identity 4.35.0 の 12-7 (19))。
+The version-check tool and workflows are used directly from the Identity instead of being copied into products (Identity 4.35.0, 12-7 (19)).
+
+- 14-1 (1) を「ツールは製品に写さず、Identity のリポジトリのものを、製品のフォルダーで動かす」にした。(2)(3) に、製品には Identity の共有のワークフロー(shared-release.yml・shared-version-check.yml)を呼ぶファイルを置くことを足した。ひな形の場所は変えていない。
+  14-1 (1) now says "do not copy the tool into products; run the one in the Identity repository from the product folder". (2) and (3) add that a product holds files that call the Identity's shared workflows (shared-release.yml and shared-version-check.yml). The place of the templates is unchanged.
+- 15 (4) から tools/ を外し、.github/workflows/ を「Identity のひな形から写した MIT のもの」とした。
+  15 (4) no longer lists tools/, and calls .github/workflows/ "MIT files copied from the Identity templates".
+- 本規定のリポジトリ:tools/check_version.py の写しを消し、.github/workflows/ の version-check.yml・release.yml を Identity 4.35.0 のひな形(共有のワークフローを呼ぶ数行のファイル)にした。README の改版のしかたと TESTING.md を、Identity の道具を使う形にした。
+  This repository: removed the copy of tools/check_version.py and replaced .github/workflows/version-check.yml and release.yml with the Identity 4.35.0 templates (short files that call the shared workflows). The README revision steps and TESTING.md now use the Identity's tool.
+- 「本版の変更点」を 1.5.0 の内容にした(1.4.0 では 1.3.0 の内容のままだった)。
+  "What's new in this version" now shows 1.5.0 (in 1.4.0 it still showed 1.3.0).
+- 準拠する Identity の版を 4.34.0 から 4.35.0 にした。4.34.1・4.35.0 で、本規定が参照する条の移動・削除・番号の変更はない。
+  The Identity version conformed to goes from 4.34.0 to 4.35.0. Identity 4.34.1 and 4.35.0 moved, removed or renumbered none of the articles these rules refer to.
+- 条番号の移動・削除はない。
+  No articles were moved or removed.
+
 ## 1.4.0 — 2026-12-01
 
 独自の版のファイル(Identity 12-7 (17))を、版の確認から外すようにした。
